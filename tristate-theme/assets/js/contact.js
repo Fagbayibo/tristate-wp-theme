@@ -40,7 +40,7 @@
 	const errorBox = form.querySelector('[data-message-error]');
 	const submit = form.querySelector('[type="submit"]');
 	const label = submit.querySelector('[data-submit-label]');
-	const validationMessage = errorBox.textContent;
+	const validationMessage = 'Please add your name, a valid email, a topic and a short message.';
 
 	const rules = {
 		name: (v) => v.trim().length > 1,
@@ -111,12 +111,13 @@
 				credentials: 'same-origin',
 			});
 			const data = await response.json();
-			if (!data.success) throw new Error('Rejected');
+			if (!data.success) throw Object.assign(new Error('Rejected'), { notice: data.message });
 			form.reset();
 			showSuccess();
 		} catch (err) {
-			errorBox.textContent = `Sorry, something went wrong. Please try again or email ${form.dataset.email}.`;
+			errorBox.textContent = err.notice || `Sorry, something went wrong. Please try again or email ${form.dataset.email}.`;
 			errorBox.hidden = false;
+			if (window.turnstile) window.turnstile.reset(); // each answer works once
 		} finally {
 			submit.disabled = false;
 			label.textContent = original;

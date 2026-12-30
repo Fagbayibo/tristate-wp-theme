@@ -22,6 +22,7 @@ require TRISTATE_DIR . '/inc/pages.php';
 require TRISTATE_DIR . '/inc/people.php';
 require TRISTATE_DIR . '/inc/seo.php';
 require TRISTATE_DIR . '/inc/services.php';
+require TRISTATE_DIR . '/inc/spam.php';
 require TRISTATE_DIR . '/inc/updater.php';
 
 // Plugins load before the theme, so Elementor has already announced itself here.

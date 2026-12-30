@@ -13,6 +13,7 @@
 $tristate_status = isset( $_GET['message'] ) ? sanitize_key( $_GET['message'] ) : '';
 $tristate_topic  = isset( $_GET['topic'] ) ? sanitize_key( $_GET['topic'] ) : '';
 // phpcs:enable
+$tristate_refusal    = tristate_form_error( $tristate_status );
 $tristate_topic_pick = 'hmo' === $tristate_topic ? 'HMO cover' : '';
 $tristate_locations  = tristate_locations();
 $tristate_first      = reset( $tristate_locations );
@@ -93,6 +94,7 @@ get_header();
 					<form class="ct-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-message-form data-email="<?php echo esc_attr( tristate_contact( 'email' ) ); ?>" novalidate>
 						<input type="hidden" name="action" value="tristate_message">
 						<?php wp_nonce_field( 'tristate_message', 'tristate_message_nonce' ); ?>
+						<?php tristate_form_token_field( 'message' ); ?>
 						<div class="ct-form__hp" aria-hidden="true">
 							<label for="msg-website">Website</label>
 							<input type="text" id="msg-website" name="website" tabindex="-1" autocomplete="off">
@@ -130,6 +132,8 @@ get_header();
 							<textarea class="field__control ct-form__textarea" id="msg-message" name="message" rows="6" required></textarea>
 						</div>
 
+						<?php tristate_turnstile_field(); ?>
+
 						<div class="ct-form__foot">
 							<button class="btn btn--brand ct-form__submit" type="submit">
 								<span data-submit-label>Send Message</span> <span class="btn__arrow" aria-hidden="true">→</span>
@@ -137,7 +141,7 @@ get_header();
 							<p class="ct-form__privacy">We only use your details to reply to this message.</p>
 						</div>
 
-						<p class="ct-form__error" role="alert" data-message-error<?php echo 'error' === $tristate_status ? '' : ' hidden'; ?>>Please add your name, a valid email, a topic and a short message.</p>
+						<p class="ct-form__error" role="alert" data-message-error<?php echo 'error' === $tristate_status || $tristate_refusal ? '' : ' hidden'; ?>><?php echo esc_html( $tristate_refusal ? $tristate_refusal : 'Please add your name, a valid email, a topic and a short message.' ); ?></p>
 					</form>
 				</div>
 

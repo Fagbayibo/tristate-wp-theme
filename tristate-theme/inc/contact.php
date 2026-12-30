@@ -76,11 +76,11 @@ function tristate_handle_message() {
 	$wants_json = isset( $_SERVER['HTTP_ACCEPT'] ) && false !== strpos( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ), 'application/json' );
 	$back       = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 
-	$respond = function ( $ok, $status = 200 ) use ( $wants_json, $back ) {
+	$respond = function ( $ok, $status = 200, $reason = 'error' ) use ( $wants_json, $back ) {
 		if ( $wants_json ) {
-			wp_send_json( array( 'success' => $ok ), $status );
+			wp_send_json( array( 'success' => $ok, 'message' => $ok ? '' : tristate_form_error( $reason ) ), $status );
 		}
-		wp_safe_redirect( add_query_arg( 'message', $ok ? 'sent' : 'error', remove_query_arg( 'message', $back ) ) . '#contact-form' );
+		wp_safe_redirect( add_query_arg( 'message', $ok ? 'sent' : $reason, remove_query_arg( 'message', $back ) ) . '#contact-form' );
 		exit;
 	};
 
@@ -106,6 +106,11 @@ function tristate_handle_message() {
 		$respond( false, 422 );
 	}
 
+	$refusal = tristate_form_refusal( 'message', $name . ' ' . $message );
+	if ( $refusal ) {
+		$respond( false, 422, $refusal );
+	}
+
 	$post_id = wp_insert_post( array(
 		'post_type'    => 'tristate_message',
 		'post_status'  => 'private',
@@ -118,6 +123,11 @@ function tristate_handle_message() {
 			'_msg_topic' => $topic,
 		),
 	) );
+
+	// Saved either way; during a flood the emails stop.
+	if ( $post_id && ! tristate_may_email_entry( 'message', admin_url( 'edit.php?post_type=tristate_message' ) ) ) {
+		$respond( true );
+	}
 
 	// To staff; replying goes straight to the sender.
 	$sent = tristate_send_mail( array(

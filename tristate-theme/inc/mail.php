@@ -237,6 +237,19 @@ function tristate_settings_page() {
 						<p class="description"><?php esc_html_e( 'Appointment requests and website messages are emailed here. Leave empty to use info@tristatehs.com. Emails are always sent from info@tristatehs.com.', 'tristate' ); ?></p>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><label for="tristate_turnstile_site_key"><?php esc_html_e( 'Turnstile site key', 'tristate' ); ?></label></th>
+					<td>
+						<input type="text" class="regular-text" id="tristate_turnstile_site_key" name="tristate_turnstile_site_key" value="<?php echo esc_attr( get_option( 'tristate_turnstile_site_key' ) ); ?>" autocomplete="off">
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="tristate_turnstile_secret_key"><?php esc_html_e( 'Turnstile secret key', 'tristate' ); ?></label></th>
+					<td>
+						<input type="password" class="regular-text" id="tristate_turnstile_secret_key" name="tristate_turnstile_secret_key" value="<?php echo esc_attr( get_option( 'tristate_turnstile_secret_key' ) ); ?>" autocomplete="off">
+						<p class="description"><?php esc_html_e( 'Optional robot check on both forms. Create a free Turnstile widget for this domain at dash.cloudflare.com and paste its two keys here. Leave empty to turn it off.', 'tristate' ); ?></p>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button(); ?>
 		</form>

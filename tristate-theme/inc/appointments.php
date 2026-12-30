@@ -46,11 +46,11 @@ function tristate_handle_appointment() {
 	$wants_json = isset( $_SERVER['HTTP_ACCEPT'] ) && false !== strpos( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ), 'application/json' );
 	$back       = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 
-	$respond = function ( $ok, $status = 200 ) use ( $wants_json, $back ) {
+	$respond = function ( $ok, $status = 200, $reason = 'error' ) use ( $wants_json, $back ) {
 		if ( $wants_json ) {
-			wp_send_json( array( 'success' => $ok ), $status );
+			wp_send_json( array( 'success' => $ok, 'message' => $ok ? '' : tristate_form_error( $reason ) ), $status );
 		}
-		wp_safe_redirect( add_query_arg( 'appointment', $ok ? 'sent' : 'error', remove_query_arg( 'appointment', $back ) ) . '#appointment' );
+		wp_safe_redirect( add_query_arg( 'appointment', $ok ? 'sent' : $reason, remove_query_arg( 'appointment', $back ) ) . '#appointment' );
 		exit;
 	};
 
@@ -92,6 +92,11 @@ function tristate_handle_appointment() {
 		$respond( false, 422 );
 	}
 
+	$refusal = tristate_form_refusal( 'appointment', $name . ' ' . $message );
+	if ( $refusal ) {
+		$respond( false, 422, $refusal );
+	}
+
 	$service_name = 'help' === $service ? __( 'Help me choose', 'tristate' ) : $bookable[ $service ];
 	$visit_name   = $visits[ $visit ];
 
@@ -112,6 +117,11 @@ function tristate_handle_appointment() {
 	) );
 
 	$date_text = $date ? wp_date( 'l j F Y', strtotime( $date ) ) : '';
+
+	// Saved either way; during a flood the emails stop.
+	if ( $post_id && ! tristate_may_email_entry( 'appointment', admin_url( 'edit.php?post_type=tristate_appointment' ) ) ) {
+		$respond( true );
+	}
 
 	// To staff. Replying goes straight to the patient when they left an email.
 	$sent = tristate_send_mail( array(

@@ -13,7 +13,7 @@
 	const submit = form.querySelector('[type="submit"]');
 	const label = submit.querySelector('[data-submit-label]');
 	const dateField = form.querySelector('[data-date-field]');
-	const validationMessage = errorBox.textContent;
+	const validationMessage = 'Please add your name, phone number, a service (or Help me choose) and where you would like to be seen.';
 
 	// The whole date box opens the picker.
 	if (dateField) {
@@ -114,12 +114,13 @@
 				credentials: 'same-origin',
 			});
 			const data = await response.json();
-			if (!data.success) throw new Error('Rejected');
+			if (!data.success) throw Object.assign(new Error('Rejected'), { notice: data.message });
 			form.reset();
 			showSuccess();
 		} catch (err) {
-			errorBox.textContent = `Your request has not been sent. Please try again or contact ${form.dataset.email}.`;
+			errorBox.textContent = err.notice || `Your request has not been sent. Please try again or contact ${form.dataset.email}.`;
 			errorBox.hidden = false;
+			if (window.turnstile) window.turnstile.reset(); // each answer works once
 		} finally {
 			submit.disabled = false;
 			label.textContent = original;

@@ -14,6 +14,7 @@ $tristate_service = isset( $_GET['service'] ) ? sanitize_key( $_GET['service'] )
 $tristate_visit   = isset( $_GET['visit'] ) ? sanitize_key( $_GET['visit'] ) : ( isset( $_GET['hospital'] ) ? sanitize_key( $_GET['hospital'] ) : '' );
 // phpcs:enable
 
+$tristate_refusal  = tristate_form_error( $tristate_status );
 $tristate_bookable = tristate_bookable_services();
 $tristate_visits   = tristate_visit_options();
 if ( ! isset( $tristate_bookable[ $tristate_service ] ) && 'help' !== $tristate_service ) {
@@ -44,6 +45,7 @@ if ( ! isset( $tristate_bookable[ $tristate_service ] ) && 'help' !== $tristate_
 				<form class="appointment-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-appointment-form data-email="<?php echo esc_attr( tristate_contact( 'email' ) ); ?>" novalidate>
 					<input type="hidden" name="action" value="tristate_appointment">
 					<?php wp_nonce_field( 'tristate_appointment', 'tristate_appointment_nonce' ); ?>
+					<?php tristate_form_token_field( 'appointment' ); ?>
 					<div class="appointment-form__hp" aria-hidden="true">
 						<label for="appt-website">Website</label>
 						<input type="text" id="appt-website" name="website" tabindex="-1" autocomplete="off">
@@ -130,11 +132,13 @@ if ( ! isset( $tristate_bookable[ $tristate_service ] ) && 'help' !== $tristate_
 						?>
 					</p>
 
+					<?php tristate_turnstile_field(); ?>
+
 					<button class="appointment-form__submit" type="submit">
 						<span data-submit-label><?php esc_html_e( 'Send Appointment Request', 'tristate' ); ?></span> <span class="btn__arrow" aria-hidden="true">→</span>
 					</button>
 
-					<p class="appointment-form__error" role="alert" data-appointment-error<?php echo 'error' === $tristate_status ? '' : ' hidden'; ?>><?php esc_html_e( 'Please add your name, phone number, a service (or Help me choose) and where you would like to be seen.', 'tristate' ); ?></p>
+					<p class="appointment-form__error" role="alert" data-appointment-error<?php echo 'error' === $tristate_status || $tristate_refusal ? '' : ' hidden'; ?>><?php echo esc_html( $tristate_refusal ? $tristate_refusal : __( 'Please add your name, phone number, a service (or Help me choose) and where you would like to be seen.', 'tristate' ) ); ?></p>
 				</form>
 
 				<p class="appointment__note">

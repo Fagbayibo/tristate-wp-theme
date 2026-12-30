@@ -8,7 +8,7 @@ Custom WordPress theme for [tristatehs.com](https://tristatehs.com), hand-built 
 
 - **Custom homepage:** hero slider, services grid, mission, stats, testimonials, news and an appointment form, all built to the Figma design.
 - **Animations:** GSAP and ScrollTrigger reveals, parallax, counters and scrubbed text. Visitors who have turned on the reduced-motion setting see no animation.
-- **Appointment booking:** requests are saved privately under **Appointments** in WP Admin, and each one also sends an email notification. The form is protected against spam and forged submissions (nonce and honeypot).
+- **Appointment booking:** requests are saved privately under **Appointments** in WP Admin, and each one also sends an email notification. The form is protected against spam and forged submissions (nonce, honeypot, single-use tokens, link filter and rate limits, plus optional Cloudflare Turnstile under Settings → Tristate).
 - **Brochures and flyers:** documents managed under **Downloads** (with file, cover image and type) appear in the site footer.
 - **Blog:** post archive, single posts, categories, search, comments and a 404 page, all in the same design.
 - **Elementor compatibility:** pages built with Elementor render inside the new header and footer without changes, so the site can move over one page at a time.
